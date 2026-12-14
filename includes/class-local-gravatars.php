@@ -189,6 +189,16 @@ class LocalGravatars {
 			return $this->get_fallback_url();
 		}
 
+		// WordPress requests multiple sizes for the same avatar, including srcset images.
+		$query = wp_parse_url( $this->remote_url, PHP_URL_QUERY );
+		if ( is_string( $query ) ) {
+			wp_parse_str( $query, $args );
+			$size = $args['s'] ?? $args['size'] ?? null;
+			if ( is_string( $size ) && ctype_digit( $size ) && (int) $size > 0 ) {
+				$base_filename .= '-' . (int) $size;
+			}
+		}
+
 		// Check if the file already exists with any common extension.
 		$existing_file = $this->find_existing_avatar_file( $base_filename );
 		if ( $existing_file ) {
@@ -430,7 +440,9 @@ class LocalGravatars {
 		}
 
 		$mime_type = finfo_file( $finfo, $file_path );
-		finfo_close( $finfo );
+		if ( is_resource( $finfo ) ) {
+			finfo_close( $finfo );
+		}
 
 		// Check if finfo_file failed.
 		if ( false === $mime_type ) {
