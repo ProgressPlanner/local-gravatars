@@ -440,7 +440,9 @@ class LocalGravatars {
 		}
 
 		$mime_type = finfo_file( $finfo, $file_path );
-		finfo_close( $finfo );
+		if ( is_resource( $finfo ) ) {
+			finfo_close( $finfo );
+		}
 
 		// Check if finfo_file failed.
 		if ( false === $mime_type ) {
